@@ -3,11 +3,11 @@
 // para que abra rápido y funcione SIN internet.
 // Si cambias algún archivo, sube la VERSION para que se actualice.
 // =====================================================
-const VERSION = 'mi-rutina-v1';
+const VERSION = 'mi-rutina-v2';
 const ARCHIVOS = [
   './', './index.html', './manifest.json', './css/estilos.css',
-  './js/app.js', './js/db.js', './js/auth.js', './js/alertas.js', './js/mascota.js', './js/graficas.js',
-  './js/vistas/login.js', './js/vistas/inicio.js', './js/vistas/dinero.js', './js/vistas/gym.js',
+  './js/app.js', './js/db.js', './js/auth.js', './js/alertas.js', './js/mascota.js', './js/graficas.js', './js/temporizador.js', './js/resumen.js',
+  './js/vistas/login.js', './js/vistas/inicio.js', './js/vistas/dinero.js', './js/vistas/gym.js', './js/vistas/salud.js',
   './js/vistas/habitos.js', './js/vistas/stats.js', './js/vistas/ajustes.js',
   './icons/icon-192.png', './icons/icon-512.png',
 ];

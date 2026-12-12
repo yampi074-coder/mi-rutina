@@ -2,6 +2,7 @@
 import { cargar, hoy, sumarDias, aFecha, dinero, dineroCorto, fechaBonita, MESES, esc } from '../db.js';
 import { barras, barrasHorizontales, linea, calendario, COLOR } from '../graficas.js';
 import { cumplimientoDia, racha } from '../alertas.js';
+import { htmlResumen } from '../resumen.js';
 
 let ejercicioVisto = null;
 
@@ -101,7 +102,16 @@ export function render(el) {
     });
   }
 
+  // ---------- Salud: últimos 14 días ----------
+  const dias14 = Array.from({ length: 14 }, (_, i) => sumarDias(fHoy, i - 13));
+  const etiq14 = dias14.map(f => String(aFecha(f).getDate()));
+  const suenos = dias14.map(f => d.salud[f]?.sueno || 0);
+  const aguas = dias14.map(f => d.salud[f]?.agua || 0);
+  const pesosC = Object.entries(d.salud).filter(([, v]) => v.peso).sort(([a], [b]) => a.localeCompare(b)).slice(-20);
+
   el.innerHTML = `
+    ${htmlResumen()}
+
     <section class="tarjeta">
       <h2>💸 Ingresos vs gastos</h2>
       ${graficaMeses}
@@ -133,6 +143,21 @@ export function render(el) {
     <section class="tarjeta">
       <h2>Días de gym por semana</h2>
       ${barras({ etiquetas: semanas.map(s => s.etiqueta), series: [{ nombre: 'Días', color: COLOR.aqua, valores: semanas.map(s => s.gym) }], formato: v => `${v} días`, formatoEje: v => v, alto: 150, max: Math.max(...semanas.map(s => s.gym)) <= 6 ? 6 : 8 })}
+    </section>
+
+    <section class="tarjeta">
+      <h2>😴 Horas de sueño <small class="gris">últimos 14 días</small></h2>
+      ${barras({ etiquetas: etiq14, series: [{ nombre: 'Sueño', color: COLOR.violeta, valores: suenos }], formato: v => `${v} h`, formatoEje: v => v + 'h', alto: 150, max: 10 })}
+    </section>
+
+    <section class="tarjeta">
+      <h2>💧 Vasos de agua <small class="gris">meta: ${d.metaAgua}</small></h2>
+      ${barras({ etiquetas: etiq14, series: [{ nombre: 'Agua', color: COLOR.azul, valores: aguas }], formato: v => `${v} vasos`, formatoEje: v => v, alto: 150, max: Math.max(d.metaAgua, ...aguas) <= 10 ? 10 : 20 })}
+    </section>
+
+    <section class="tarjeta">
+      <h2>⚖️ Peso corporal</h2>
+      ${linea({ puntos: pesosC.map(([f, v]) => ({ etiqueta: fechaBonita(f), valor: v.peso })), color: COLOR.violeta, formato: v => v + ' kg', textoVacio: 'Pésate al menos 2 días (en Salud) para ver la gráfica.' })}
     </section>
 
     <section class="tarjeta">

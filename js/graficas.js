@@ -103,8 +103,8 @@ export function barrasHorizontales({ items, color = COLOR.azul, max = null }) {
 }
 
 // ---------- Línea (progreso en el tiempo) ----------
-export function linea({ puntos, color = COLOR.aqua, formato = v => v, alto = 170 }) {
-  if (puntos.length < 2) return vacio('Registra este ejercicio al menos 2 días para ver tu progreso.');
+export function linea({ puntos, color = COLOR.aqua, formato = v => v, alto = 170, textoVacio = 'Registra este ejercicio al menos 2 días para ver tu progreso.' }) {
+  if (puntos.length < 2) return vacio(textoVacio);
   const W = 340, H = alto, izq = 42, der = 14, arriba = 14, abajo = 22;
   const valores = puntos.map(p => p.valor);
   let min = Math.min(...valores), max = Math.max(...valores);

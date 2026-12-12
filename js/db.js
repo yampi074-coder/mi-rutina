@@ -7,7 +7,7 @@ const CLAVE = 'miRutina_v1';
 
 // Categorías para el módulo de dinero
 export const CATEGORIAS = {
-  gasto: ['Comida', 'Transporte', 'Universidad', 'Gym', 'Ocio', 'Ropa', 'Servicios', 'Otros'],
+  gasto: ['Comida', 'Transporte', 'Universidad', 'Gym', 'Ocio', 'Ropa', 'Servicios', 'Deudas', 'Otros'],
   ingreso: ['Mesada', 'Trabajo', 'Beca', 'Otros'],
 };
 
@@ -29,6 +29,14 @@ function datosIniciales() {
     estudio: [], // { id, fecha, minutos, tema }
     seguridad: { fallos: 0, bloqueadoHasta: 0 },
     avisos: {}, // fechas en que ya se mandó notificación
+    // ---- Nuevo en v2 ----
+    fijos: [], // { id, nombre, tipo, monto, categoria, dia, registrados: ['2027-01'] }
+    deudas: [], // { id, tipo: 'meDeben'|'debo', persona, monto, pagado, nota, fecha }
+    rutinas: [], // { id, nombre, ejercicios: [{ ejercicio, series, reps }] }
+    salud: {}, // { '2027-01-15': { agua: 6, sueno: 7.5, peso: 70.2 } }
+    metaAgua: 8,
+    descanso: 90, // segundos del temporizador
+    resumenVisto: '', // lunes de la última semana cuyo resumen ya cerraste
   };
 }
 
@@ -68,6 +76,39 @@ export function marcarAuto(tipo, fecha) {
   const lista = d.checks[fecha] || [];
   if (!lista.includes(habito.id)) lista.push(habito.id);
   d.checks[fecha] = lista;
+}
+
+// ---------- Gastos fijos ----------
+// Revisa los gastos/ingresos fijos y registra los que ya tocan este mes.
+// Devuelve los nombres de los que se registraron ahora.
+export function aplicarFijos() {
+  const d = cargar();
+  const fecha = hoy();
+  const mes = fecha.slice(0, 7);
+  const diaHoy = Number(fecha.slice(8));
+  const nuevos = [];
+  d.fijos.forEach(f => {
+    if (f.registrados.includes(mes) || diaHoy < f.dia) return;
+    const dia = String(Math.min(f.dia, 28)).padStart(2, '0');
+    d.movimientos.push({ id: uid(), tipo: f.tipo, monto: f.monto, categoria: f.categoria, nota: `${f.nombre} (fijo)`, fecha: `${mes}-${dia}` });
+    f.registrados.push(mes);
+    nuevos.push(f.nombre);
+  });
+  if (nuevos.length) guardar();
+  return nuevos;
+}
+
+// Datos de salud de un día (agua, sueño, peso)
+export function saludDia(fecha) {
+  const d = cargar();
+  d.salud[fecha] = d.salud[fecha] || {};
+  return d.salud[fecha];
+}
+
+// Lunes de la semana de una fecha
+export function lunesDe(iso) {
+  const dia = aFecha(iso).getDay();
+  return sumarDias(iso, dia === 0 ? -6 : 1 - dia);
 }
 
 // ---------- Ayudas de fechas y formato ----------

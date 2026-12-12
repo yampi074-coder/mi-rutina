@@ -44,6 +44,7 @@ export function render(el, ir) {
 
     <section class="tarjeta">
       <h2>Zona de pruebas</h2>
+      <p class="sub">Solo para probar. No lo uses en tu celular real: se mezcla con tus datos.</p>
       <button id="b-demo" class="btn sec ancho">🧪 Cargar 3 meses de datos de ejemplo</button>
       <button id="b-borrar" class="btn peligro ancho">🗑️ Borrar todo</button>
     </section>`;
@@ -136,6 +137,21 @@ function cargarDemo(d) {
       d.estudio.push({ id: uid(), fecha: f, minutos: r(3, 12) * 10, tema: ['C++ punteros', 'Ejercicios de lógica', 'Arreglos', 'JavaScript'][r(0, 3)] });
     }
     if (checks.size) d.checks[f] = [...checks];
+
+    // Salud
+    d.salud[f] = {
+      agua: r(3, 9),
+      sueno: r(10, 17) / 2,
+      ...(i % 3 === 0 ? { peso: Math.round((72 - i * 0.03 + Math.random() * 0.6) * 10) / 10 } : {}),
+    };
   }
+  if (!d.rutinas.length) {
+    d.rutinas.push({ id: uid(), nombre: 'Pecho y hombro', ejercicios: [
+      { ejercicio: 'Press banca', series: 4, reps: 10 },
+      { ejercicio: 'Press militar', series: 3, reps: 12 },
+    ] });
+  }
+  if (!d.fijos.length) d.fijos.push({ id: uid(), nombre: 'Plan celular', tipo: 'gasto', monto: 45000, categoria: 'Servicios', dia: 10, registrados: [] });
+  if (!d.deudas.length) d.deudas.push({ id: uid(), tipo: 'meDeben', persona: 'Juan', monto: 20000, pagado: 5000, nota: 'Almuerzo', fecha: sumarDias(hoy(), -3) });
   guardar();
 }

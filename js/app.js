@@ -10,6 +10,8 @@ import * as dinero from './vistas/dinero.js';
 import * as gym from './vistas/gym.js';
 import * as habitos from './vistas/habitos.js';
 import * as stats from './vistas/stats.js';
+import * as salud from './vistas/salud.js';
+import { aplicarFijos } from './db.js';
 import * as ajustes from './vistas/ajustes.js';
 
 // Cada ruta de la URL (#/algo) apunta a una pantalla
@@ -18,6 +20,7 @@ const RUTAS = {
   '/inicio': { vista: inicio, titulo: 'Inicio' },
   '/dinero': { vista: dinero, titulo: 'Dinero' },
   '/gym': { vista: gym, titulo: 'Gym' },
+  '/salud': { vista: salud, titulo: 'Salud' },
   '/habitos': { vista: habitos, titulo: 'Hábitos' },
   '/stats': { vista: stats, titulo: 'Estadísticas' },
   '/ajustes': { vista: ajustes, titulo: 'Ajustes' },
@@ -45,7 +48,12 @@ async function navegar() {
   // Si ya tienes sesión, no tiene sentido ver el login
   if (ruta === '/login' && sesion) return ir('/inicio');
 
-  if (sesion) await renovarSiHaceFalta();
+  if (sesion) {
+    await renovarSiHaceFalta();
+    // Registrar gastos/ingresos fijos que ya tocan este mes
+    const nuevos = aplicarFijos();
+    if (nuevos.length) sessionStorage.setItem('fijosNuevos', JSON.stringify(nuevos));
+  }
 
   document.body.classList.toggle('sin-sesion', !sesion);
   document.querySelector('#titulo').textContent = destino.titulo;
